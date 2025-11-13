@@ -2,11 +2,19 @@ import React, { useState } from "react";
 import type { Grammar, ParseNode, ParseResult } from "../interfaces";
 import "./Analizer.css";
 import { GrammarModel } from "../model/GramarModel";
-import { ChevronRight, FileDown, FileUp, Play, Sparkles } from "lucide-react";
+import {
+  BookOpenCheck,
+  ChevronRight,
+  FileDown,
+  FileUp,
+  Lightbulb,
+  Play,
+  Sparkles,
+} from "lucide-react";
 
 export default function GrammarParser() {
   const [currentView, setCurrentView] = useState<
-    "definition" | "parse" | "generate"
+    "definition" | "parse" | "generate" | "currentGrammar" | "examples"
   >("definition");
   const [grammar, setGrammar] = useState<Grammar>({
     type: "tipo3",
@@ -180,191 +188,173 @@ export default function GrammarParser() {
             <Sparkles size={18} />
             Generación
           </button>
+          <button
+            className={`nav-button ${
+              currentView === "currentGrammar" ? "active" : ""
+            }`}
+            onClick={() => setCurrentView("currentGrammar")}
+          >
+            <BookOpenCheck size={18} />
+            Gramática actual
+          </button>
+          <button
+            className={`nav-button ${
+              currentView === "examples" ? "active" : ""
+            }`}
+            onClick={() => setCurrentView("examples")}
+          >
+            <Lightbulb size={18} />
+            Ejemplos
+          </button>
         </div>
       </div>
 
       {error && <div className="error-message">{error}</div>}
 
       {currentView === "definition" && (
-        <div className="card">
-          <h2>Definición de Gramática</h2>
+        <div className="card definition">
+          <div>
+            <h2>Definición de Gramática</h2>
 
-          <div className="form-group">
-            <label>Tipo de Gramática</label>
-            <select
-              value={grammar.type}
-              onChange={(e) =>
-                updateGrammar({ type: e.target.value as "tipo2" | "tipo3" })
-              }
-            >
-              <option value="tipo3">Tipo 3 - Regular</option>
-              <option value="tipo2">Tipo 2 - Libre de Contexto</option>
-            </select>
-          </div>
-
-          <div className="grid-2">
             <div className="form-group">
-              <label>No Terminales (N)</label>
-              <input
-                type="text"
-                value={nonTerminalsInput}
-                onChange={(e) => handleNonTerminalsChange(e.target.value)}
-                placeholder="S, A, B"
-              />
-              <small
-                style={{
-                  color: "#7d5a50",
-                  fontSize: "0.85em",
-                  display: "block",
-                  marginTop: "4px",
-                }}
+              <label>Tipo de Gramática</label>
+              <select
+                value={grammar.type}
+                onChange={(e) =>
+                  updateGrammar({ type: e.target.value as "tipo2" | "tipo3" })
+                }
               >
-                Separar por comas
-              </small>
+                <option value="tipo3">Tipo 3 - Regular</option>
+                <option value="tipo2">Tipo 2 - Libre de Contexto</option>
+              </select>
+            </div>
+
+            <div className="grid-2">
+              <div className="form-group">
+                <label>No Terminales (N)</label>
+                <input
+                  type="text"
+                  value={nonTerminalsInput}
+                  onChange={(e) => handleNonTerminalsChange(e.target.value)}
+                  placeholder="S, A, B"
+                />
+                <small
+                  style={{
+                    color: "#7d5a50",
+                    fontSize: "0.85em",
+                    display: "block",
+                    marginTop: "4px",
+                  }}
+                >
+                  Separar por comas
+                </small>
+              </div>
+
+              <div className="form-group">
+                <label>Terminales (T)</label>
+                <input
+                  type="text"
+                  value={terminalsInput}
+                  onChange={(e) => handleTerminalsChange(e.target.value)}
+                  placeholder="a, b, 0, 1"
+                />
+                <small
+                  style={{
+                    color: "#7d5a50",
+                    fontSize: "0.85em",
+                    display: "block",
+                    marginTop: "4px",
+                  }}
+                >
+                  Separar por comas
+                </small>
+              </div>
             </div>
 
             <div className="form-group">
-              <label>Terminales (T)</label>
+              <label>Símbolo Inicial (S)</label>
               <input
                 type="text"
-                value={terminalsInput}
-                onChange={(e) => handleTerminalsChange(e.target.value)}
-                placeholder="a, b, 0, 1"
+                value={grammar.startSymbol}
+                onChange={(e) => updateGrammar({ startSymbol: e.target.value })}
+                placeholder="S"
               />
-              <small
-                style={{
-                  color: "#7d5a50",
-                  fontSize: "0.85em",
-                  display: "block",
-                  marginTop: "4px",
-                }}
-              >
-                Separar por comas
-              </small>
             </div>
-          </div>
 
-          <div className="form-group">
-            <label>Símbolo Inicial (S)</label>
-            <input
-              type="text"
-              value={grammar.startSymbol}
-              onChange={(e) => updateGrammar({ startSymbol: e.target.value })}
-              placeholder="S"
-            />
-          </div>
-
-          <div className="form-group">
-            <label>Producciones (P)</label>
-            <div className="inline-form">
-              <div className="form-group">
-                <label>Izquierda</label>
-                <input
-                  type="text"
-                  value={newProdLeft}
-                  onChange={(e) => setNewProdLeft(e.target.value)}
-                  placeholder="S"
-                />
-              </div>
-              <div className="form-group">
-                <label>Derecha (vacío = ε)</label>
-                <input
-                  type="text"
-                  value={newProdRight}
-                  onChange={(e) => setNewProdRight(e.target.value)}
-                  placeholder="a S"
-                />
-              </div>
-              <button
-                className="button button-secondary"
-                onClick={addProduction}
-              >
-                Agregar
+            <div className="button-group">
+              <button className="button button-primary" onClick={saveGrammar}>
+                <FileDown size={18} />
+                Guardar
               </button>
+              <label className="file-input-wrapper">
+                <button className="button button-primary">
+                  <FileUp size={18} />
+                  Cargar
+                </button>
+                <input type="file" accept=".json" onChange={loadGrammar} />
+              </label>
             </div>
-            <small
-              style={{
-                color: "#7d5a50",
-                fontSize: "0.85em",
-                display: "block",
-                marginTop: "8px",
-              }}
-            >
-              Separar símbolos con espacios. Ejemplo: "a S" o "a" o dejar vacío
-              para ε
-            </small>
           </div>
 
-          {grammar.productions.length > 0 && (
-            <div className="productions-list">
-              {grammar.productions.map((prod, idx) => (
-                <div key={idx} className="production-item">
-                  <span className="production-text">
-                    {prod.left} → {prod.right}
-                  </span>
-                  <button
-                    className="button button-danger"
-                    onClick={() => removeProduction(idx)}
-                  >
-                    Eliminar
-                  </button>
+          <div>
+            <div className="form-group">
+              <label>Producciones (P)</label>
+              <div className="inline-form">
+                <div className="form-group">
+                  <label>Izquierda</label>
+                  <input
+                    type="text"
+                    value={newProdLeft}
+                    onChange={(e) => setNewProdLeft(e.target.value)}
+                    placeholder="S"
+                  />
                 </div>
-              ))}
-            </div>
-          )}
-
-          <div className="button-group">
-            <button className="button button-primary" onClick={saveGrammar}>
-              <FileDown size={18} />
-              Guardar
-            </button>
-            <label className="file-input-wrapper">
-              <button className="button button-primary">
-                <FileUp size={18} />
-                Cargar
-              </button>
-              <input type="file" accept=".json" onChange={loadGrammar} />
-            </label>
-          </div>
-
-          <div className="examples-box">
-            <h3 style={{ color: "#d97642", marginBottom: "15px" }}>
-              Ejemplos de Gramáticas
-            </h3>
-
-            <div className="example-item">
-              <div className="example-title">Tipo 3 - Lenguaje a*b:</div>
-              <div className="example-content">
-                N: S<br />
-                T: a, b<br />
-                P: S → a S | b<br />
-                Inicial: S
+                <div className="form-group">
+                  <label>Derecha (vacío = ε)</label>
+                  <input
+                    type="text"
+                    value={newProdRight}
+                    onChange={(e) => setNewProdRight(e.target.value)}
+                    placeholder="a S"
+                  />
+                </div>
+                <button
+                  className="button button-secondary"
+                  onClick={addProduction}
+                >
+                  Agregar
+                </button>
               </div>
+              <small
+                style={{
+                  color: "#7d5a50",
+                  fontSize: "0.85em",
+                  display: "block",
+                  marginTop: "8px",
+                }}
+              >
+                Separar símbolos con espacios. Ejemplo: "a S" o "a" o dejar
+                vacío para ε
+              </small>
             </div>
 
-            <div className="example-item">
-              <div className="example-title">Tipo 2 - Palíndromos:</div>
-              <div className="example-content">
-                N: S<br />
-                T: a, b<br />
-                P: S → a S a | b S b | a | b | ε<br />
-                Inicial: S
+            {grammar.productions.length > 0 && (
+              <div className="productions-list">
+                {grammar.productions.map((prod, idx) => (
+                  <div key={idx} className="production-item">
+                    <span className="production-text">
+                      {prod.left} → {prod.right}
+                    </span>
+                    <button
+                      className="button button-danger"
+                      onClick={() => removeProduction(idx)}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                ))}
               </div>
-            </div>
-
-            <div className="example-item">
-              <div className="example-title">
-                Tipo 2 - Expresiones aritméticas:
-              </div>
-              <div className="example-content">
-                N: E, T, F<br />
-                T: +, *, (, ), id
-                <br />
-                P: E → E + T | T, T → T * F | F, F → ( E ) | id
-                <br />
-                Inicial: E
-              </div>
-            </div>
+            )}
           </div>
         </div>
       )}
@@ -425,23 +415,6 @@ export default function GrammarParser() {
               )}
             </div>
           )}
-
-          <div className="examples-box" style={{ marginTop: 30 }}>
-            <h3 style={{ color: "#d97642", marginBottom: "12px" }}>
-              Gramática Actual:
-            </h3>
-            <div className="example-content">
-              Tipo: {grammar.type === "tipo2" ? "Libre de Contexto" : "Regular"}
-              <br />
-              No Terminales: {grammar.nonTerminals.join(", ")}
-              <br />
-              Terminales: {grammar.terminals.join(", ")}
-              <br />
-              Símbolo Inicial: {grammar.startSymbol}
-              <br />
-              Producciones: {grammar.productions.length}
-            </div>
-          </div>
         </div>
       )}
 
@@ -486,27 +459,71 @@ export default function GrammarParser() {
               </div>
             </div>
           )}
+        </div>
+      )}
 
-          <div className="examples-box" style={{ marginTop: 30 }}>
-            <h3 style={{ color: "#d97642", marginBottom: "12px" }}>
-              Gramática Actual:
-            </h3>
+      {currentView === "currentGrammar" && (
+        <div className="examples-box" style={{ marginTop: 30 }}>
+          <h3 style={{ color: "#d97642", marginBottom: "12px" }}>
+            Gramática Actual:
+          </h3>
+          <div className="example-content">
+            Tipo: {grammar.type === "tipo2" ? "Libre de Contexto" : "Regular"}
+            <br />
+            No Terminales: {grammar.nonTerminals.join(", ")}
+            <br />
+            Terminales: {grammar.terminals.join(", ")}
+            <br />
+            Símbolo Inicial: {grammar.startSymbol}
+          </div>
+          <div style={{ marginTop: 15 }}>
+            <strong style={{ color: "#d97642" }}>Producciones:</strong>
+            {grammar.productions.map((prod, idx) => (
+              <div key={idx} style={{ marginLeft: "15px", marginTop: "5px" }}>
+                {prod.left} → {prod.right}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {currentView === "examples" && (
+        <div className="examples-box">
+          <h3 style={{ color: "#d97642", marginBottom: "15px" }}>
+            Ejemplos de Gramáticas
+          </h3>
+
+          <div className="example-item">
+            <div className="example-title">Tipo 3 - Lenguaje a*b:</div>
             <div className="example-content">
-              Tipo: {grammar.type === "tipo2" ? "Libre de Contexto" : "Regular"}
-              <br />
-              No Terminales: {grammar.nonTerminals.join(", ")}
-              <br />
-              Terminales: {grammar.terminals.join(", ")}
-              <br />
-              Símbolo Inicial: {grammar.startSymbol}
+              N: S<br />
+              T: a, b<br />
+              P: S → a S | b<br />
+              Inicial: S
             </div>
-            <div style={{ marginTop: 15 }}>
-              <strong style={{ color: "#d97642" }}>Producciones:</strong>
-              {grammar.productions.map((prod, idx) => (
-                <div key={idx} style={{ marginLeft: "15px", marginTop: "5px" }}>
-                  {prod.left} → {prod.right}
-                </div>
-              ))}
+          </div>
+
+          <div className="example-item">
+            <div className="example-title">Tipo 2 - Palíndromos:</div>
+            <div className="example-content">
+              N: S<br />
+              T: a, b<br />
+              P: S → a S a | b S b | a | b | ε<br />
+              Inicial: S
+            </div>
+          </div>
+
+          <div className="example-item">
+            <div className="example-title">
+              Tipo 2 - Expresiones aritméticas:
+            </div>
+            <div className="example-content">
+              N: E, T, F<br />
+              T: +, *, (, ), id
+              <br />
+              P: E → E + T | T, T → T * F | F, F → ( E ) | id
+              <br />
+              Inicial: E
             </div>
           </div>
         </div>
