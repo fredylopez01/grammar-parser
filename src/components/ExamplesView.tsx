@@ -10,7 +10,7 @@ export function ExamplesView() {
         <div className="example-content">
           N: S<br />
           T: a, b<br />
-          P: S → a S | b<br />
+          P: S → aS | b<br />
           Inicial: S
         </div>
       </div>
@@ -20,7 +20,7 @@ export function ExamplesView() {
         <div className="example-content">
           N: S<br />
           T: a, b<br />
-          P: S → a S a | b S b | a | b | ε<br />
+          P: S → aSa | bSb | a | b | ε<br />
           Inicial: S
         </div>
       </div>
@@ -31,7 +31,7 @@ export function ExamplesView() {
           N: E, T, F<br />
           T: +, *, (, ), id
           <br />
-          P: E → E + T | T, T → T * F | F, F → ( E ) | id
+          P: E → E+T | T, T → T*F | F, F → (E) | id
           <br />
           Inicial: E
         </div>

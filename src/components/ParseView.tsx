@@ -35,7 +35,7 @@ export function ParseView({ setError, grammar, cleanResult }: ParseViewProps) {
     return (
       <div
         key={`${node.symbol}-${level}-${Math.random()}`}
-        style={{ marginLeft: level * 20 }}
+        style={{ marginLeft: level + 25 }}
       >
         <div className="tree-node">
           {indent}└─ <strong>{node.symbol}</strong>

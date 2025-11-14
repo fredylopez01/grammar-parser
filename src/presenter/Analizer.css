@@ -201,7 +201,7 @@ body {
 
 .productions-list {
   margin-top: 20px;
-  max-height: 300px;
+  max-height: 180px;
   overflow: hidden;
   overflow-y: auto;
 }
@@ -308,28 +308,35 @@ body {
 }
 
 .button-group {
+  width: 100%;
+  max-width: 600px;
   display: flex;
-  gap: 10px;
+  gap: 5px;
   flex-wrap: wrap;
   margin-top: 20px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .file-input-wrapper {
   position: relative;
-  overflow: hidden;
-  display: inline-block;
+  cursor: pointer;
 }
 
 .file-input-wrapper input[type="file"] {
   position: absolute;
-  left: -9999px;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .examples-box {
   background: #fff5f0;
   padding: 20px;
   border-radius: 12px;
-  margin-top: 20px;
   border: 2px solid #f5d5c0;
 }
 

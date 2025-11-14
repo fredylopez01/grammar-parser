@@ -19,7 +19,7 @@ export class GrammarModel {
 
       if (grammar.type === "tipo3") {
         if (prod.right !== "ε" && prod.right !== "") {
-          const symbols = prod.right.split(" ").filter((s) => s);
+          const symbols = prod.right.split("").filter((s) => s);
           if (symbols.length > 2) {
             return `Producción '${prod.left} → ${prod.right}' no es válida para Tipo 3`;
           }
@@ -68,7 +68,7 @@ export class GrammarModel {
         if (prod.left !== current) continue;
         if (prod.right === "ε" || prod.right === "") continue;
 
-        const symbols = prod.right.split(" ").filter((s) => s);
+        const symbols = prod.right.split("").filter((s) => s);
 
         if (symbols.length === 1) {
           const term = symbols[0];
@@ -199,7 +199,7 @@ export class GrammarModel {
   ): ParseNode[] | null {
     if (depth > 100) return null;
 
-    const symbols = production.split(" ").filter((s) => s);
+    const symbols = production.split("").filter((s) => s);
 
     if (symbols.length === 0) {
       return input === "" ? [{ symbol: "ε", children: [] }] : null;
@@ -345,7 +345,7 @@ export class GrammarModel {
       visited.add(current);
 
       if (this.isTerminalString(grammar, current)) {
-        const cleaned = current.replace(/ε/g, "").replace(/\s+/g, "");
+        const cleaned = current.replace(/ε/g, "");
         if (!generated.has(cleaned)) {
           generated.add(cleaned);
           results.push(cleaned === "" ? "ε" : cleaned);
@@ -381,7 +381,7 @@ export class GrammarModel {
 
   private static isTerminalString(grammar: Grammar, str: string): boolean {
     for (const char of str) {
-      if (char === "ε" || char === " ") continue;
+      if (char === "ε") continue;
       if (grammar.nonTerminals.includes(char)) return false;
     }
     return true;

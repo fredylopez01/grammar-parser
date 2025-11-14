@@ -6,7 +6,7 @@ type CurrentGrammarViewProps = {
 
 export function CurrentGrammarView({ grammar }: CurrentGrammarViewProps) {
   return (
-    <div className="examples-box" style={{ marginTop: 30 }}>
+    <div className="examples-box">
       <h3 style={{ color: "#d97642", marginBottom: "12px" }}>
         Gramática Actual:
       </h3>
