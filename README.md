@@ -1,73 +1,106 @@
-# React + TypeScript + Vite
+# Analizador Sintáctico
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web para crear, analizar y trabajar con gramáticas formales Tipo 2 (Libres de Contexto) y Tipo 3 (Regulares).
 
-Currently, two official plugins are available:
+## Características
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- ✅ **Definir gramáticas** - Crea gramáticas especificando terminales, no terminales, producciones y símbolo inicial
+- ✅ **Validación en tiempo real** - Verifica la sintaxis mientras defines la gramática
+- ✅ **Evaluación de cadenas** - Comprueba si una cadena pertenece al lenguaje y genera árbol de derivación
+- ✅ **Generación automática** - Genera cadenas válidas del lenguaje
+- ✅ **Importar/Exportar** - Guarda y carga gramáticas en formato JSON
+- ✅ **Ejemplos incluidos** - Varios ejemplos de gramáticas para empezar
 
-## React Compiler
+## Tipos de Gramática
 
-The React Compiler is currently not compatible with SWC. See [this issue](https://github.com/vitejs/vite-plugin-react/issues/428) for tracking the progress.
+### Tipo 3 - Regular
 
-## Expanding the ESLint configuration
+Producciones de la forma:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `A → aB` (terminal seguido de no terminal)
+- `A → a` (solo terminal)
+- `A → ε` (cadena vacía)
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+### Tipo 2 - Libre de Contexto
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Producciones más flexibles:
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+- `A → αBβ` (cualquier combinación de terminales y no terminales)
+
+## Uso
+
+### 1. Definir Gramática
+
+- Ingresa los no terminales separados por comas: `S,A,B`
+- Ingresa los terminales separados por comas: `a,b,c`
+- Define el símbolo inicial: `S`
+- Agrega producciones sin espacios: `aS`, `bA`, etc.
+- Click en **"Crear Gramática"**
+
+### 2. Evaluar Cadenas
+
+- Ingresa una cadena para verificar
+- El sistema mostrará si es aceptada y su árbol de derivación
+
+### 3. Generar Cadenas
+
+- Genera automáticamente cadenas válidas del lenguaje
+- Útil para entender qué cadenas acepta la gramática
+
+## Formato de Producciones
+
+**Sin espacios entre símbolos:**
+
+- ✅ Correcto: `aS`, `aAb`, `a`
+- ❌ Incorrecto: `a S`, `a A b`
+
+**Cadena vacía:**
+
+- Dejar el campo derecho vacío o escribir `ε`
+
+## Ejemplo Rápido
+
+**Gramática que acepta a^n b (n ≥ 1):**
+
+- No terminales: `S`
+- Terminales: `a,b`
+- Símbolo inicial: `S`
+- Producciones:
+  - `S → aS`
+  - `S → b`
+
+Cadenas aceptadas: `ab`, `aab`, `aaab`, etc.
+
+## Tecnologías
+
+- React + TypeScript
+- Arquitectura Modelo-Vista-Presentador
+- Sin dependencias externas de parsing
+
+## Estructura del Proyecto
+
+```bash
+src/
+├── model/
+│   └── GramarModel.ts       # Lógica de validación y parsing
+├── presenter/
+│   └── Analizer.tsx          # Componente principal
+├── components/
+│   ├── DefinitionView.tsx    # Definir gramáticas
+│   ├── ParseView.tsx         # Evaluar cadenas
+│   ├── GenerateView.tsx      # Generar cadenas
+│   ├── CurrentGrammarView.tsx # Ver gramática actual
+│   └── ExamplesView.tsx      # Ejemplos
+└── interfaces/             # Tipos TypeScript
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## Instalación
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
+npm run dev
 ```
+
+## Licencia
+
+MIT
